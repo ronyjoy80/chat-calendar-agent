@@ -3,7 +3,8 @@
 About an hour the first time, plus waiting for Google to open a new billing account. Everything
 you create stays on free tiers. Every secret goes in the project's `secrets\` folder: it is
 ignored by git and never uploaded to Cloud Run. Secrets are typed into the terminal by
-`deploy\save-secrets.ps1` (hidden while you type), never into a chat or a command line.
+`deploy\save-secrets.ps1` and `tools.telegram_setup` (hidden while you type), never into a chat or a
+command line.
 
 ## 0. On your computer
 
@@ -84,55 +85,36 @@ that never gets a billing account, so the key can only use the free tier:
    key** → Generative Language API only. (Or <https://aistudio.google.com> → **Get API key** →
    pick this project.) Copy the key; step 6 asks for it.
 
-## 5. WhatsApp (Meta)
+## 5. Telegram bot
 
-1. <https://developers.facebook.com> → register as a developer (phone check) → **My Apps →
-   Create app** → use case **Connect with customers through WhatsApp** → create or pick a
-   business portfolio.
-2. **WhatsApp → API Setup** (Step 1, "Try it out"): Meta gives you a free **test number**. Note
-   its **Phone number ID** and its **Messaging account ID**. Under the recipient list, add your
-   own phone number and confirm the code (up to 5 numbers).
+A bot is free, needs no company and no review.
 
-   Since late 2026 Meta splits a new setup in two, both listed in Business settings: a
-   **WhatsApp account** (holds the phone number; its ID is not usable in the API yet) and a
-   **Messaging account** (the old "WhatsApp Business Account": templates, billing, webhooks).
-   API calls about the account use the **Messaging account ID**.
-3. **App settings → Basic → App secret → Show**. Copy it; step 6 asks for it.
-4. A token that does not expire: <https://business.facebook.com> → **Settings → Users → System
-   users → Add** (role **Employee**) → **Assign assets**:
-   - your app: **Develop app**;
-   - **WhatsApp accounts** → your test number's account: **Phone numbers (view only)** and
-     **Messages**;
-   - **Messaging accounts** → your Messaging account: **Everything**. It is the only level that
-     includes sending; without it Meta refuses every reply with "(#10) You do not have WhatsApp
-     granular permission for sending messages".
-
-   Then **Generate token** → your app → expiry **Never** → permissions
-   `whatsapp_business_messaging` and `whatsapp_business_management`. Copy the token; step 6 asks
-   for it.
-5. Once the token is saved (step 6): if your phone says the test number "is not on WhatsApp", or
-   Meta answers "(#133010) Account not registered", the number is not registered with the Cloud
-   API yet. Give the system user **Phone numbers (view and manage)** on the WhatsApp account for
-   a moment, then register the number; you choose a 6-digit PIN in the terminal, which becomes the
-   number's two-step verification PIN (keep it):
+1. In Telegram, open **@BotFather** (the one with the blue tick) → `/newbot` → choose a name and
+   a username that ends in `bot`. BotFather answers with a **token**: whoever has it controls the
+   bot, so do not share it.
+2. Run the set-up tool and paste the token (it stays hidden):
 
 ```powershell
-.\deploy\register-number.ps1 -PhoneNumberId YOUR_PHONE_NUMBER_ID
+.\.venv\Scripts\python -m tools.telegram_setup
 ```
 
-   It ends with status **CONNECTED**. Set the system user back to **Phone numbers (view only)**.
-   Your phone can then find the test number (or open `https://wa.me/` followed by its digits).
-6. Business verification. Replies may work for the first hour or so. Meta then restricts a new
-   account until the business is verified: the worker still sends, but the webhook logs "WhatsApp
-   could not deliver a reply: error 131031, Business Account locked", and **WhatsApp Manager →
-   Overview** shows "Account Restricted". Filling in the business details and adding a payment
-   method (Billing & payments → Messaging accounts) do not lift it on their own. Verification
-   (Business settings → Security Center) checks the legal name, the address and the phone number,
-   each against a document that shows it in full, written exactly as you entered it. Accepted:
-   certificate of incorporation, business licence or permit, bank statement or bank letter, and,
-   for the address and the phone only, a water, gas, electricity or phone bill. The same document
-   can be uploaded for all three. Personal ID or tax cards and prepaid top-up receipts are not
-   accepted. As the website, Meta refuses shared domains such as `web.app`.
+3. It prints a link that works once. Open it where you use Telegram and press **Start**: that is
+   how the tool knows which Telegram user is you. Only this user may use the agent.
+
+It writes three files in `secrets\`:
+
+| File | What it is |
+|---|---|
+| `telegram_bot_token.txt` | the token from @BotFather |
+| `telegram_webhook_secret.txt` | random text made for you; proves that a call comes from Telegram |
+| `telegram_allowed_users.txt` | your Telegram user id (several people: separate the ids with commas) |
+
+Run it again at any time: it asks only for what is missing. To start over with one of them, delete
+its file first. The link works only before the first deploy: after that, Telegram delivers messages
+to the deployed agent, not to this tool.
+
+WhatsApp too, or instead: see [SETUP_WHATSAPP.md](SETUP_WHATSAPP.md). It needs a Meta business
+account, and Meta checks the business.
 
 ## 6. Save the secrets
 
@@ -144,53 +126,32 @@ It asks, in the terminal, for each file that is still missing in `secrets\`:
 
 | File | What you enter |
 |---|---|
-| `wa_app_secret.txt` | Meta app secret (step 5.3) |
-| `wa_access_token.txt` | WhatsApp permanent token (step 5.4) |
 | `gemini_api_key.txt` | Gemini key (step 4) |
-| `wa_verify_token.txt` | nothing: random text is made for you |
-| `allowed_senders.txt` | your WhatsApp number with country code, digits only (several: commas) |
-| `client_secret.json` | only if the download in step 3 failed: client ID and secret |
+| `client_secret.json` | only with `-Only client_secret`, if the download in step 3 failed: client ID and secret |
 
 Secrets are hidden while you type or paste (right-click or Ctrl+Shift+V) and never printed;
-it shows only each file's length. To enter one again: `-Only wa_access_token` (or any name above
-without its extension).
+it shows only each file's length. To enter one again: `-Only gemini_api_key`.
 
 ## 7. Deploy
 
 Needs the billing account from step 1 to be open. Takes about 10 minutes the first time.
 
 ```powershell
-.\deploy\deploy.ps1 -ProjectId YOUR_PROJECT_ID -PhoneNumberId YOUR_PHONE_NUMBER_ID
+.\deploy\deploy.ps1 -ProjectId YOUR_PROJECT_ID
 ```
 
-The allow-list comes from `secrets\allowed_senders.txt` (or pass `-AllowedSenders`). Optional:
-`-CalendarId` (default `primary`), `-TimeZone` (default `Asia/Kolkata`), `-GeminiModel`,
-`-Region` (default `us-central1`). Run it again after any code change.
+It ends by telling Telegram where to deliver your bot's messages, so there is nothing to connect by
+hand. Run it again after any code change.
 
-## 8. Connect the webhook
+Optional: `-Channels` (default `telegram`; `telegram,whatsapp` for both), `-CalendarId` (default
+`primary`), `-TimeZone` (default `Asia/Kolkata`), `-GeminiModel`, `-Region` (default `us-central1`).
 
-Meta app → **WhatsApp → Configuration → Webhook → Edit**:
+## 8. Try it
 
-- **Callback URL**: the webhook URL the deploy script printed.
-- **Verify token**: the text in `secrets\wa_verify_token.txt`.
-- **Verify and save**, then under **Webhook fields** subscribe to **messages**.
-
-Your app must also be subscribed to the Messaging account, or Meta sends no message events. A new
-Messaging account lists only Meta's own "WA DevX" app, so subscribe yours once:
-
-```powershell
-$token = ([IO.File]::ReadAllText("$PWD\secrets\wa_access_token.txt")).Trim()
-Invoke-RestMethod -Method Post -Uri 'https://graph.facebook.com/v23.0/YOUR_MESSAGING_ACCOUNT_ID/subscribed_apps' -Headers @{ Authorization = "Bearer $token" }
-```
-
-It answers `success: True`; a `GET` on the same address lists your app.
-
-## 9. Try it
-
-From your phone, send to the test number:
+Open your bot in Telegram and send:
 
 - "Meeting with Arun tomorrow 3pm" → "Shall I do this?" with Yes / No (and any clash with what
-  is already in your calendar). Tap **Yes** → a blue event tomorrow at 15:00, a ✅ and a reply
+  is already in your calendar). Tap **Yes** → a blue event tomorrow at 15:00, a 👍 and a reply
   with Undo.
 - "Make the last meeting red" → a proposal to change that event's colour → **Yes** → it turns
   red; no new event.
@@ -205,17 +166,17 @@ Logs:
 gcloud run services logs read wa-worker --region us-central1 --limit 50
 ```
 
-## Try it on your computer first (no WhatsApp)
+## Try it on your computer first (no chat app)
 
 Once steps 3, 4 and 6 are done (the Gemini key and the Calendar credentials are in `secrets\`),
-you can chat with the agent in a terminal. Gemini and your calendar are real; the terminal takes
-WhatsApp's place, so Meta, the deploy and the webhook are not needed:
+you can chat with the agent in a terminal. Gemini and your calendar are real; the terminal takes the
+chat app's place, so a bot, the deploy and the webhook are not needed:
 
 ```powershell
 .\.venv\Scripts\python -m tools.local_chat
 ```
 
-- Type a message as you would on WhatsApp. Answers under a reply are numbered: type `1` to tap
+- Type a message as you would in the chat app. Answers under a reply are numbered: type `1` to tap
   the first (Yes, an answer to a question, Undo).
 - `/voice C:\path\note.ogg` sends a voice note (.ogg, .opus, .mp3, .m4a or .wav, up to 1 MB).
 - `/memory` shows what the agent remembers and what waits for your answer; `/quit` leaves.
@@ -223,13 +184,21 @@ WhatsApp's place, so Meta, the deploy and the webhook are not needed:
 
 ## Later
 
-- **New secrets** (for example a new WhatsApp token): `.\deploy\save-secrets.ps1 -Only
-  wa_access_token`, then run the deploy script again with `-UpdateSecrets`. Old versions are
-  destroyed so the free tier's 6 active versions are never passed.
+- **New Gemini key**: `.\deploy\save-secrets.ps1 -Only gemini_api_key`, then run the deploy script
+  again with `-UpdateSecrets`.
+- **New bot token** (`/revoke` in @BotFather): delete `secrets\telegram_bot_token.txt`, run
+  `tools.telegram_setup`, then deploy with `-UpdateSecrets`.
+- `-UpdateSecrets` destroys the old versions, so they do not count towards the free tier's 6.
 - **Calendar stopped working** ("sign-in failed" in the logs): run the sign-in tool again and
   deploy with `-UpdateSecrets`.
-- Once deployed you may delete the files in `secrets\`; you need them again only to update secrets.
-- **Your own number** instead of the test number: add it in WhatsApp Manager, then deploy with
-  the new `-PhoneNumberId`.
-- **Costs**: check Google Cloud **Billing → Reports** after a week (should be ₹0) and WhatsApp
-  Manager **Insights** (replies under 1,000 a month).
+- Once deployed you may delete the files in `secrets\`. Telegram's three are needed again for every
+  deploy, the others only to update secrets.
+- **Someone else** may use your agent (they share your calendar): add their Telegram user id to
+  `secrets\telegram_allowed_users.txt` and deploy again. To find it, let them write to the bot: the
+  log of `tg-webhook` says "Ignored a message" with an id like `tg.USER_ID.12`. Anyone can write to a
+  bot, so check that the time fits.
+- **Stop using WhatsApp or Telegram**: deploy with the `-Channels` you want to keep. The script then
+  shows the command that removes the other one's webhook.
+- **Costs**: check Google Cloud **Billing → Reports** after a week (should be ₹0).
+  Telegram alone stores 4 secrets, WhatsApp alone 5. Both together store 7, one more than Google's
+  6 free ones, which costs a few rupees a month.

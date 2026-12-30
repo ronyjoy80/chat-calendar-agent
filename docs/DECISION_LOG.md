@@ -173,3 +173,39 @@ lets anyone use, change and share it. Every change after the first one comes as 
 with its tests, docs and changelog entry. Each person's own values (project ID, phone numbers,
 keys) stay out of the repository: they live in git-ignored files, with an example file where the
 shape matters.
+
+## DL-024 (30 Dec 2026): A port for chat apps; the id says which one
+
+Meta's business check can take a long time, and a Telegram bot takes a minute, so the agent now supports
+both. A chat app is one `Channel` (webhook side and answering side) in a registry, picked by
+`CHANNELS`. The worker has to know where to answer: rather than add a field to every message, task
+and stored document, each Telegram id starts with `tg.` and `RoutingMessenger` reads it. WhatsApp's
+ids keep no prefix, so stored memory, queued tasks and old Undo buttons keep working. Each app has its
+own public function, so each webhook can read only its own secrets. One consequence: a private chat's
+id is the person's user id, so your own Cloud logs, which carry message ids, hold it too.
+
+## DL-025 (30 Dec 2026): Find the owner with a one-time link
+
+The agent must serve only its owner, and Telegram shows people their name, not their user id. Taking
+whoever writes first is unsafe, because anyone can find a bot and write to it. The set-up tool prints
+a link with a random code; Telegram sends that code to the bot when its owner presses Start, and only
+that user goes on the allow-list. No third-party "what is my id" bot is needed.
+
+## DL-026 (30 Dec 2026): Telegram's looks are courtesies
+
+Reactions, "typing…" and removing tapped buttons may be refused, for example on an old
+message. They only change how the chat looks, so a refusal is logged and the work goes on: an
+event must not be missing, or added twice, because a 👍 failed. Replies are not courtesies: they
+are retried like any other step.
+
+## DL-027 (30 Dec 2026): One HTTP client that never shows an address
+
+Both chat apps are plain JSON over HTTPS, so they share `JsonHttpClient` (standard library): retries,
+size caps and error mapping are written and tested once. Telegram puts the bot token inside every web
+address, so the client leaves addresses out of errors and logs for both.
+
+## DL-028 (30 Dec 2026): Keep the `wa-` names in Google Cloud
+
+The worker, its accounts and the queue are called `wa-…` and `whatsapp-messages`. New names would
+leave an existing deployment with two workers and two queues, one of them forgotten. They are only
+labels, so they stay; Telegram's own webhook is `tg-webhook`.

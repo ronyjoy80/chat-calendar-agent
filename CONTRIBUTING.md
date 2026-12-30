@@ -28,7 +28,7 @@ python3.11 -m venv .venv
 ```
 
 To try the agent without a chat app, use the local chat:
-[docs/SETUP.md](docs/SETUP.md#try-it-on-your-computer-first-no-whatsapp).
+[docs/SETUP.md](docs/SETUP.md#try-it-on-your-computer-first-no-chat-app).
 
 ## Make a change
 
@@ -58,7 +58,23 @@ The agent talks to its model through one port,
 4. Test it with a stand-in client, as `tests/unit/adapters/test_gemini.py` does. Tests never call
    a real provider.
 
+## Add a chat app
+
+A chat app is one [`Channel`](agent/ports/channel.py): how its messages come in, and how the agent
+answers there. [`agent/adapters/telegram/`](agent/adapters/telegram/) is the example to follow.
+
+1. Add its name to `ChannelName` and its id prefix to `ChannelIdPrefix` in
+   [`agent/constants/channels.py`](agent/constants/channels.py). Every sender, message and voice-note
+   id starts with the prefix; that is how the worker knows where to answer.
+2. Write its package under `agent/adapters/`: a signature check, a `WebhookParser`, a `Messenger` and
+   the `Channel` that puts them together, decorated with `@ChannelRegistry.register(...)`. Use
+   [`JsonHttpClient`](agent/adapters/http/json_client.py) for its API, so retries, size limits and
+   errors work the same way.
+3. Import it in [`agent/core/container.py`](agent/core/container.py), and give it an entry point in
+   `HttpEntrypoints` and `main.py`.
+4. Test it with saved sample updates and a stand-in client, as the `test_telegram_*.py` files do.
+
 ## Never commit
 
-Keys, tokens, phone numbers, email addresses, project IDs, or messages from real people. Your own
+Keys, tokens, phone numbers, Telegram user ids, email addresses, project IDs, or messages from real people. Your own
 values belong in the git-ignored `secrets/` folder.

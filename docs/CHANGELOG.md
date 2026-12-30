@@ -1,5 +1,20 @@
 # Changelog
 
+## 30 Dec 2026: Telegram
+
+- The agent works with **Telegram**, WhatsApp, or both. On Telegram it needs only a bot from
+  @BotFather. Text, forwarded messages, voice notes, Yes / No, questions, memory and Undo all work.
+- New: `python -m tools.telegram_setup` saves the bot token and finds your Telegram user id with a
+  one-time link, so a stranger who writes first is not taken for you.
+- `deploy.ps1` has `-Channels`, and **Telegram alone is the default**. For an existing WhatsApp
+  deployment add `-Channels whatsapp` (or `telegram,whatsapp`); without it the script stops when it
+  sees `-PhoneNumberId`. `save-secrets.ps1` asks for WhatsApp's secrets only with `-Channels whatsapp`.
+- Existing WhatsApp memory and buttons keep working, and nothing in Google Cloud is renamed.
+- Start or `/help` on Telegram gets a short welcome. Replies and the prompt no longer name one chat
+  app, and the prompt says that messages can be in any language.
+- Setup guide: Telegram first; WhatsApp has its own page, `docs/SETUP_WHATSAPP.md`.
+- Home and privacy pages: cover Telegram. They change on the web only with `firebase deploy`.
+
 ## 30 Dec 2026: checks on every pull request
 
 - GitHub runs the whole test suite, with the coding-standards scan, on Windows and Linux for every
@@ -47,7 +62,7 @@
 - Found on the first live test: Meta locked the WhatsApp account (error 131031), so replies are
   accepted but not delivered. That is for Meta's account pages, not the code. Filling in the
   business details and adding a payment method did not lift it: WhatsApp Manager shows "Account
-  Restricted" until the business is verified (see SETUP, step 5).
+  Restricted" until the business is verified (see [SETUP_WHATSAPP.md](SETUP_WHATSAPP.md), step 1).
 
 ## 5 Dec 2026: setup on real accounts
 

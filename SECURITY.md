@@ -11,13 +11,15 @@ Only the latest version on `main` gets fixes.
 ## If a key of yours leaks
 
 Replace it at the service that issued it; deleting it from a file or from git history is not
-enough. Then save the new one with `deploy\save-secrets.ps1 -Only <name>` and deploy with
-`-UpdateSecrets`.
+enough. For a Telegram bot, send `/revoke` to @BotFather. Then save the new one as
+[docs/SETUP.md](docs/SETUP.md#later) describes, and deploy with `-UpdateSecrets`.
 
 ## What protects your agent
 
-- Webhook calls without a valid signature are refused.
-- Only senders on your allow-list are served; everyone else is ignored.
+- Webhook calls without WhatsApp's valid signature, or Telegram's secret header, are refused.
+- Only senders on your allow-list are served; everyone else is ignored. On Telegram only private
+  chats count: adding the bot to a group does nothing.
 - Nothing is written to your calendar before your Yes.
 - The worker is private: only the task queue may call it.
-- Keys live in Google Secret Manager, and are never logged.
+- Keys live in Google Secret Manager, and are never logged. Telegram puts the bot token in its web
+  addresses, so the agent never logs an address either.

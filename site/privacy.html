@@ -9,16 +9,22 @@
 <body>
   <main>
     <h1>Privacy policy</h1>
-    <p>Last updated: 5 December 2026</p>
+    <p>Last updated: 30 December 2026</p>
     <p>
-      Calendar Agent is a personal tool that turns WhatsApp messages sent to it into Google
-      Calendar events for its owner. This page says what it receives, what it keeps and for how long.
+      Calendar Agent is a personal tool that turns Telegram or WhatsApp messages sent to it into
+      Google Calendar events for its owner. This page says what it receives, what it keeps and for how long.
     </p>
 
     <h2>What the agent receives</h2>
     <ul>
-      <li>Text messages and voice notes sent to the agent's WhatsApp number, through Meta's WhatsApp Cloud API.</li>
-      <li>The sender's phone number, used only to check that the sender is on the allow-list.</li>
+      <li>
+        Text messages and voice notes sent to the agent, through Telegram's Bot API or Meta's WhatsApp
+        Cloud API. Chats with a Telegram bot are not end-to-end encrypted.
+      </li>
+      <li>
+        The sender's Telegram user id or WhatsApp phone number, used to check that the sender is on the
+        allow-list and to answer in the right chat.
+      </li>
     </ul>
 
     <h2>How messages are processed</h2>
@@ -35,7 +41,7 @@
     <h2>What the agent keeps</h2>
     <ul>
       <li>
-        For each message: its WhatsApp message id, the sender's number, the kind of message, its
+        For each message: its message id, the sender's Telegram user id or phone number, the kind of message, its
         status, the time it arrived and the ids of the calendar events it created. These are kept
         in Google Cloud Firestore so the same message is never added twice and so Undo can remove
         its events. They are deleted automatically after 30 days.
@@ -44,7 +50,7 @@
         For each sender: the events the agent added or changed in the last 30 days (at most 20),
         each with its calendar event id, title, time, colour and when it was last touched, so you
         can say things like "make the last meeting red". They are kept in Firestore under a code
-        made from the phone number, not the number itself, and deleted automatically 30 days after
+        made from the user id or phone number, not the id or number itself, and deleted automatically 30 days after
         the last change.
       </li>
       <li>
@@ -57,6 +63,10 @@
         Apart from that, the agent does not keep the message text or the voice note. They are held
         in a Google Cloud task queue only until the message has been processed.
       </li>
+      <li>
+        A technical log of each step, with the message id but no message text. On Telegram that id
+        contains the sender's user id. Google Cloud deletes the log after 30 days.
+      </li>
       <li>The Google Calendar access token is kept in Google Cloud Secret Manager.</li>
     </ul>
 
@@ -67,7 +77,7 @@
       approve with Yes, to delete the events it added when you press Undo, and to look up which
       events are already in your calendar at the time of a new or moved event, so it can warn you of
       a clash. For that check it reads the title and time of the overlapping events and shows them
-      to you in its WhatsApp reply; it does not store them. It changes only events it added or
+      to you in its reply; it does not store them. It changes only events it added or
       changed itself.
       Google user data is not shared with anyone, not sold, not used for advertising and not used
       to train AI models.
