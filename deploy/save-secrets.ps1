@@ -9,10 +9,16 @@
     Google Secret Manager. Pasting: right-click or Ctrl+Shift+V in most terminals.
 
     By default it asks only for the files that are missing. Use -Only to (re)enter some of them.
+    WhatsApp's are asked for only with -Channels whatsapp. Telegram has its own set-up:
+    python -m tools.telegram_setup
 
 .EXAMPLE
     .\deploy\save-secrets.ps1
-    Asks for every missing file.
+    Asks for the missing files that every deployment needs.
+
+.EXAMPLE
+    .\deploy\save-secrets.ps1 -Channels whatsapp
+    Asks for WhatsApp's missing files too.
 
 .EXAMPLE
     .\deploy\save-secrets.ps1 -Only wa_access_token, allowed_senders
@@ -20,7 +26,8 @@
 #>
 param(
     [ValidateSet('wa_app_secret', 'wa_access_token', 'wa_verify_token', 'gemini_api_key', 'allowed_senders', 'client_secret')]
-    [string[]] $Only = @()
+    [string[]] $Only = @(),
+    [ValidateSet('telegram', 'whatsapp')] [string[]] $Channels = @('telegram')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,8 +51,10 @@ function Save-Text([string] $FileName, [string] $Value) {
 }
 
 function Test-Wanted([string] $Key, [string] $FileName) {
-    # Asked for when named in -Only, or, without -Only, when the file is missing.
+    # Asked for when named in -Only, or, without -Only, when the file is missing and its chat app is used.
     if ($Only.Count -gt 0) { return ($Only -contains $Key) }
+    $whatsAppOnly = @('wa_app_secret', 'wa_access_token', 'wa_verify_token', 'allowed_senders')
+    if (($whatsAppOnly -contains $Key) -and ($Channels -notcontains 'whatsapp')) { return $false }
     return -not (Test-Path (Join-Path $SecretsDir $FileName))
 }
 
@@ -112,5 +121,5 @@ if (Test-Wanted 'client_secret' 'client_secret.json') {
 }
 
 if ($asked -eq 0) {
-    Write-Host 'All files are already in secrets\. Use -Only <name> to enter one again.'
+    Write-Host 'Nothing is missing in secrets\. Use -Only <name> to enter one again.'
 }
