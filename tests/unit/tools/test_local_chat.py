@@ -14,12 +14,12 @@ from unittest import mock
 from agent.adapters.local.console_messenger import ConsoleMessenger
 from agent.adapters.local.memory_stores import InMemoryConversationStore, InMemoryLedger
 from agent.constants.app import Encoding, EnvVar
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import LedgerStatus
 from agent.constants.gemini import MemoryPromptText
 from agent.constants.limits import Limit
 from agent.constants.local_chat import LocalChatCli, LocalChatCommandWord, LocalChatText, LocalChatValue
 from agent.constants.replies import ButtonLabel, Emoji, ReplyText
-from agent.constants.whatsapp import ButtonId
 from agent.core.config import SettingsLoader
 from agent.core.errors import (
     AudioTooLongError,

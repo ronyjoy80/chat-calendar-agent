@@ -9,5 +9,6 @@ class FrameworkSample(ConstantNamespace):
     MAIN_FILE = "main.py"
     CONTAINER_ATTRIBUTE = "_container"
     WEBHOOK_TARGET = "whatsapp_webhook"
+    TELEGRAM_TARGET = "telegram_webhook"
     WORKER_TARGET = "process_task"
     ROOT_PATH = "/"

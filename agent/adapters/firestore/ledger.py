@@ -21,9 +21,9 @@ from agent.ports.ledger import MessageLedger
 
 
 class FirestoreMessageLedger(MessageLedger):
-    """Remembers every message taken in (to skip Meta's repeat deliveries) and the events it created (for Undo); records expire after 30 days.
+    """Remembers every message taken in (to skip repeat deliveries) and the events it created (for Undo); records expire after 30 days.
 
-    Document ids are the SHA-256 of the WhatsApp message id, because message ids may hold
+    Document ids are the SHA-256 of the message id, because message ids may hold
     characters Firestore does not allow in ids. `expires_at` drives Firestore's TTL policy.
     """
 

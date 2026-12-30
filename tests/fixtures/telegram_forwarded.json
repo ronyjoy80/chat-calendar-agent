@@ -1,0 +1,28 @@
+{
+  "update_id": 900000004,
+  "message": {
+    "message_id": 14,
+    "from": {
+      "id": 700000001,
+      "is_bot": false,
+      "first_name": "Test",
+      "username": "test_user",
+      "language_code": "en"
+    },
+    "chat": {
+      "id": 700000001,
+      "first_name": "Test",
+      "username": "test_user",
+      "type": "private"
+    },
+    "date": 1796358600,
+    "text": "Parent meeting on 10 December at 9am",
+    "forward_origin": {
+      "type": "hidden_user",
+      "sender_user_name": "School",
+      "date": 1796350000
+    },
+    "forward_sender_name": "School",
+    "forward_date": 1796350000
+  }
+}

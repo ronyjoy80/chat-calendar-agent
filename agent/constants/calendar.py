@@ -135,7 +135,7 @@ class EventText(ConstantNamespace):
     """Text the agent writes into event titles and descriptions."""
 
     URGENT_TITLE = "‼ {}"
-    SOURCE_LINE = "Added from your WhatsApp message."
+    SOURCE_LINE = "Added from your chat message."
     NEEDS_DATE_LINE = "No date was given, so this is on today. Move it when you know the date."
     REVIEW_LINE = "The agent was not sure about this one. Please check it."
     VOICE_NOTE_LINE = "Voice note: {}"

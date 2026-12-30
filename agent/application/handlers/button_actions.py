@@ -5,9 +5,9 @@ from __future__ import annotations
 import logging
 
 from agent.application.handlers.button_base import ButtonAnswer, ButtonAnswerRegistry
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import ButtonAction, LedgerStatus
 from agent.constants.logs import LogMessage
-from agent.constants.whatsapp import ButtonId
 from agent.domain.models import HandlerOutcome, InboundMessage, LedgerRecord
 
 LOGGER = logging.getLogger(__name__)

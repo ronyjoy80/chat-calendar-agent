@@ -1,12 +1,10 @@
-"""The webhook side and the worker side wired the way ServiceContainer wires them, with fakes in place of Meta and Google."""
+"""The webhook side and the worker side wired the way ServiceContainer wires them, with fakes in place of the chat apps and Google."""
 
 from __future__ import annotations
 
 import unittest
 from unittest import mock
 
-from agent.adapters.whatsapp.webhook_parser import WebhookPayloadParser
-from agent.adapters.whatsapp.webhook_security import WebhookChallenge, WebhookSignature
 from agent.application.change_applier import ChangeApplier
 from agent.application.change_planner import ChangePlanner
 from agent.application.clash_finder import ClashFinder
@@ -15,8 +13,10 @@ from agent.application.handlers.factory import HandlerFactory
 from agent.application.intake import WebhookIntake
 from agent.application.pipeline import MessagePipeline
 from agent.application.reply_composer import ReplyComposer
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import Intent, MessageKind
-from agent.constants.whatsapp import ButtonId
+from agent.constants.channels import ChannelName
+from agent.core.config import SettingsLoader
 from agent.core.errors import AgentError
 from agent.domain.change_builder import ProposedChangeBuilder
 from agent.domain.codec import InboundMessageCodec
@@ -28,7 +28,10 @@ from agent.domain.models import ActionItem, ChangeRequest, ExtractionResult, Han
 from agent.domain.scheduling import EventTimePolicy
 from agent.interface.endpoints import WebhookEndpoint, WorkerEndpoint
 from agent.interface.http_entrypoints import HttpEntrypoints
+from agent.ports.channel import ChannelFactory
+from agent.ports.messenger import Messenger
 from tests.constants.framework import FrameworkSample
+from tests.constants.settings import SampleSettings
 from tests.constants.values import SampleValue
 from tests.support.fakes import (
     FakeCalendar,
@@ -43,27 +46,21 @@ from tests.support.samples import SampleData
 
 
 class WebhookHarness:
-    """The public webhook (intake and endpoint) with a fake ledger and queue; only SENDER is allowed."""
+    """The public webhook of one chat app (intake and endpoint) with a fake ledger and queue; only the sample sender is allowed."""
 
-    def __init__(self, allowed_senders: frozenset[str] = frozenset({SampleValue.SENDER})) -> None:
+    def __init__(self, channel_name: str = ChannelName.WHATSAPP) -> None:
         self.ledger = FakeLedger()
         self.queue = FakeQueue()
-        self.intake = WebhookIntake(
-            signature_check=WebhookSignature(SampleValue.APP_SECRET),
-            challenge=WebhookChallenge(SampleValue.VERIFY_TOKEN),
-            parser=WebhookPayloadParser(),
-            ledger=self.ledger,
-            queue=self.queue,
-            allowed_senders=allowed_senders,
-        )
+        webhook = ChannelFactory().create(channel_name, SettingsLoader(SampleSettings.WEBHOOKS)).webhook()
+        self.intake = WebhookIntake(webhook, self.ledger, self.queue)
         self.endpoint = WebhookEndpoint(self.intake)
 
 
 class WorkerHarness:
-    """The private worker (pipeline, handlers and endpoint) with fakes for WhatsApp, Calendar, Firestore and Gemini.
+    """The private worker (pipeline, handlers and endpoint) with fakes for the chat app, Calendar, Firestore and Gemini.
 
     Pass `items` for a message that asks for new events, or `results` for the model's
-    answers in order (the last one repeats).
+    answers in order (the last one repeats). Pass `messenger` to see what a real one sends.
     """
 
     def __init__(
@@ -72,8 +69,9 @@ class WorkerHarness:
         transcript: str | None = None,
         extractor_error: AgentError | None = None,
         results: tuple[ExtractionResult, ...] = (),
+        messenger: Messenger | None = None,
     ) -> None:
-        self.messenger = FakeMessenger()
+        self.messenger = messenger or FakeMessenger()
         self.calendar = FakeCalendar()
         self.ledger = FakeLedger()
         self.conversation = FakeConversationStore()
@@ -141,11 +139,14 @@ class WorkerHarness:
 
 
 class StubContainer:
-    """Hands HttpEntrypoints the harness endpoints instead of building real Google and Meta clients."""
+    """Hands HttpEntrypoints the harness endpoints instead of building real clients."""
 
     def __init__(self) -> None:
-        self.webhook_endpoint = WebhookHarness().endpoint
         self.worker_endpoint = WorkerHarness().endpoint
+
+    def webhook_endpoint(self, channel_name: str) -> WebhookEndpoint:
+        """The webhook of one chat app, with a fake ledger and queue."""
+        return WebhookHarness(channel_name).endpoint
 
     @classmethod
     def install(cls, test: unittest.TestCase) -> None:

@@ -4,11 +4,12 @@ from enum import StrEnum
 
 
 class MessageKind(StrEnum):
-    """Kinds of WhatsApp message the agent tells apart; each has its own handler class."""
+    """Kinds of message the agent tells apart; each has its own handler class."""
 
     TEXT = "text"
     AUDIO = "audio"
     BUTTON_REPLY = "button_reply"
+    WELCOME = "welcome"
     UNSUPPORTED = "unsupported"
 
 

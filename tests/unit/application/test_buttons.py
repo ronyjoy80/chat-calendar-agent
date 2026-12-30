@@ -5,10 +5,10 @@ from __future__ import annotations
 import unittest
 
 from agent.application.handlers.button_base import ButtonAnswerRegistry
+from agent.constants.buttons import ButtonId
 from agent.constants.calendar import EventColourId
 from agent.constants.categories import ButtonAction, LedgerStatus
 from agent.constants.replies import Emoji, ReplyText
-from agent.constants.whatsapp import ButtonId
 from agent.core.errors import TransientIntegrationError
 from agent.domain.event_identity import EventIdentity
 from agent.domain.models import Scratchpad

@@ -12,7 +12,9 @@ class SuitePath(ConstantNamespace):
 
 
 class FixtureName(ConstantNamespace):
-    """Webhook payloads Meta sends, saved as JSON under tests/fixtures (fake numbers only)."""
+    """Webhook payloads the chat apps send, saved as JSON under tests/fixtures (fake numbers only)."""
+
+    # Deliveries from Meta.
 
     TEXT = "text_message"
     VOICE = "voice_note"
@@ -25,6 +27,16 @@ class FixtureName(ConstantNamespace):
     YES = "yes_button"
     PICK = "list_pick"
     FAILED = "failed_status"
+
+    # Updates Telegram sends.
+    TELEGRAM_TEXT = "telegram_text"
+    TELEGRAM_START = "telegram_start"
+    TELEGRAM_VOICE = "telegram_voice"
+    TELEGRAM_FORWARDED = "telegram_forwarded"
+    TELEGRAM_PHOTO = "telegram_photo"
+    TELEGRAM_YES_TAP = "telegram_yes_tap"
+    TELEGRAM_STRANGER = "telegram_stranger"
+    TELEGRAM_GROUP = "telegram_group"
 
 
 class FixtureValue(ConstantNamespace):

@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from agent.constants.app import Defaults, EnvVar, Separator
 from agent.constants.errors import ErrorMessage
+from agent.constants.telegram import TelegramFormat
 from agent.core.errors import ConfigurationError
 from agent.domain.phone import PhoneNumber
 
 
 @dataclass(frozen=True, slots=True)
-class WebhookSettings:
-    """What the public webhook needs to trust Meta's calls and know whose messages to accept."""
+class WhatsAppWebhookSettings:
+    """What the WhatsApp webhook needs to trust Meta's calls and know whose messages to accept."""
 
     app_secret: str
     verify_token: str
@@ -29,6 +31,21 @@ class WhatsAppApiSettings:
     access_token: str
     phone_number_id: str
     graph_version: str
+
+
+@dataclass(frozen=True, slots=True)
+class TelegramWebhookSettings:
+    """What the Telegram webhook needs to trust Telegram's calls and know whose messages to accept."""
+
+    secret_token: str
+    allowed_users: frozenset[int]
+
+
+@dataclass(frozen=True, slots=True)
+class TelegramApiSettings:
+    """What the worker needs to act as your Telegram bot."""
+
+    bot_token: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,9 +89,14 @@ class SettingsLoader:
     def __init__(self, environ: Mapping[str, str] | None = None) -> None:
         self._environ = os.environ if environ is None else environ
 
-    def webhook(self) -> WebhookSettings:
-        """Settings of the public webhook function."""
-        return WebhookSettings(
+    def channels(self) -> tuple[str, ...]:
+        """Names of the chat apps the worker answers in, in the order given."""
+        names = (name.strip().lower() for name in self._optional(EnvVar.CHANNELS, Defaults.CHANNELS).split(Separator.LIST))
+        return tuple(name for name in names if name)
+
+    def whatsapp_webhook(self) -> WhatsAppWebhookSettings:
+        """Settings of the public WhatsApp webhook function."""
+        return WhatsAppWebhookSettings(
             app_secret=self._require(EnvVar.WA_APP_SECRET),
             verify_token=self._require(EnvVar.WA_VERIFY_TOKEN),
             allowed_senders=self._senders(),
@@ -87,6 +109,20 @@ class SettingsLoader:
             phone_number_id=self._require(EnvVar.WA_PHONE_NUMBER_ID),
             graph_version=self._optional(EnvVar.WA_GRAPH_VERSION, Defaults.GRAPH_VERSION),
         )
+
+    def telegram_webhook(self) -> TelegramWebhookSettings:
+        """Settings of the public Telegram webhook function."""
+        return TelegramWebhookSettings(
+            secret_token=self._require(EnvVar.TELEGRAM_WEBHOOK_SECRET),
+            allowed_users=self._telegram_users(),
+        )
+
+    def telegram_api(self) -> TelegramApiSettings:
+        """The bot token, checked here because it becomes part of a web address: a stray space would put it in an error."""
+        token = self._require(EnvVar.TELEGRAM_BOT_TOKEN)
+        if re.fullmatch(TelegramFormat.TOKEN_PATTERN, token) is None:
+            raise ConfigurationError(ErrorMessage.TELEGRAM_TOKEN_INVALID)
+        return TelegramApiSettings(bot_token=token)
 
     def gemini(self) -> GeminiSettings:
         """Settings of the understanding engine."""
@@ -141,3 +177,13 @@ class SettingsLoader:
         if not senders:
             raise ConfigurationError(ErrorMessage.MISSING_SETTING.format(EnvVar.ALLOWED_SENDERS))
         return senders
+
+    def _telegram_users(self) -> frozenset[int]:
+        parts = (part.strip() for part in self._require(EnvVar.TELEGRAM_ALLOWED_USERS).split(Separator.LIST))
+        try:
+            users = frozenset(int(part) for part in parts if part)
+        except ValueError as error:
+            raise ConfigurationError(ErrorMessage.TELEGRAM_USERS_INVALID) from error
+        if not users:
+            raise ConfigurationError(ErrorMessage.MISSING_SETTING.format(EnvVar.TELEGRAM_ALLOWED_USERS))
+        return users

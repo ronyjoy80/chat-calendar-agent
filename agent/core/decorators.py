@@ -8,7 +8,6 @@ import time
 from collections.abc import Callable
 from typing import Any, Protocol
 
-from agent.constants.http import HttpHeader
 from agent.constants.limits import Limit
 from agent.constants.logs import LogField, LogMessage
 from agent.core.errors import TransientIntegrationError
@@ -17,7 +16,9 @@ LOGGER = logging.getLogger(__name__)
 
 
 class SignatureCheck(Protocol):
-    """Anything that can confirm a request body was signed by Meta."""
+    """Anything that can confirm a webhook call came from the chat app; `header` names the HTTP header that proves it."""
+
+    header: str
 
     def verify(self, body: bytes, signature_header: str | None) -> None:
         """Raise WebhookRejected when the signature is missing or wrong."""
@@ -39,7 +40,7 @@ class SignatureGuarded(Protocol):
 
 
 class RequireSignature:
-    """Lets a webhook call through only when X-Hub-Signature-256 matches the body, so only Meta can add events to your calendar.
+    """Lets a webhook call through only when its proof header is right, so only the chat app can add events to your calendar.
 
     The decorated method must take `(self, request)`; `self.signature_check` does the check.
     """
@@ -47,14 +48,15 @@ class RequireSignature:
     def __call__(self, method: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(method)
         def guarded(owner: SignatureGuarded, request: SignedRequest, *args: Any, **kwargs: Any) -> Any:
-            owner.signature_check.verify(request.body, request.header(HttpHeader.HUB_SIGNATURE))
+            check = owner.signature_check
+            check.verify(request.body, request.header(check.header))
             return method(owner, request, *args, **kwargs)
 
         return guarded
 
 
 class RetryOnTransient:
-    """Retries a call to Meta or Google that failed for a passing reason, so a short outage does not lose your message.
+    """Retries a call to a chat app or Google that failed for a passing reason, so a short outage does not lose your message.
 
     Waits grow as base_delay * 2^(attempt-1), capped at max_delay. Only
     TransientIntegrationError is retried; every other error passes straight through.

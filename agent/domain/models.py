@@ -35,7 +35,7 @@ class DeliveryFailure:
 
 @dataclass(frozen=True, slots=True)
 class WebhookBatch:
-    """What one webhook call from Meta carried: your messages, how many delivery-status updates, and any failed deliveries."""
+    """What one webhook call carried: your messages, how many delivery-status updates, and any failed deliveries."""
 
     messages: tuple[InboundMessage, ...]
     status_updates: int

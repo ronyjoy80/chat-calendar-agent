@@ -16,7 +16,15 @@ class HttpHeader(ConstantNamespace):
     CONTENT_TYPE = "Content-Type"
     AUTHORIZATION = "Authorization"
     HUB_SIGNATURE = "X-Hub-Signature-256"
+    TELEGRAM_SECRET = "X-Telegram-Bot-Api-Secret-Token"
     TASK_RETRY_COUNT = "X-CloudTasks-TaskRetryCount"
+
+
+class ServiceName(ConstantNamespace):
+    """What error messages call the web APIs of the chat apps."""
+
+    WHATSAPP = "WhatsApp Graph API"
+    TELEGRAM = "Telegram Bot API"
 
 
 class AuthScheme(ConstantNamespace):

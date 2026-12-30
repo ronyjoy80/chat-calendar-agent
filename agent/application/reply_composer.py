@@ -1,4 +1,4 @@
-"""The words of the agent's WhatsApp replies."""
+"""The words of the agent's replies."""
 
 from __future__ import annotations
 
@@ -82,6 +82,10 @@ class ReplyComposer:
     def button_unknown(self) -> str:
         """Say a tapped button is no longer in use."""
         return ReplyText.BUTTON_UNKNOWN
+
+    def welcome(self) -> str:
+        """Say what the agent does, with examples to try."""
+        return ReplyText.WELCOME
 
     def unsupported(self) -> str:
         """Say which kinds of message the agent reads."""

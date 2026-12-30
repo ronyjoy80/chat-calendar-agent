@@ -36,7 +36,7 @@ class HandlerServices:
 
 
 class MessageHandler(ABC):
-    """What the agent does with one kind of WhatsApp message (text, voice note, button tap...)."""
+    """What the agent does with one kind of message (text, voice note, button tap...)."""
 
     def __init__(self, services: HandlerServices) -> None:
         self.services = services

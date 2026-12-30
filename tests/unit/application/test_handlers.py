@@ -83,3 +83,12 @@ class UnsupportedHandlerTest(unittest.TestCase):
         harness = WorkerHarness()
         harness.handlers.create(MessageKind.UNSUPPORTED).handle(SampleData.message(kind=MessageKind.UNSUPPORTED))
         self.assertEqual([ReplyText.UNSUPPORTED], [reply.body for reply in harness.messenger.replies])
+
+
+class WelcomeHandlerTest(unittest.TestCase):
+    """Start and /help get a short introduction."""
+
+    def test_the_welcome_says_how_to_ask(self) -> None:
+        harness = WorkerHarness()
+        harness.handlers.create(MessageKind.WELCOME).handle(SampleData.message(kind=MessageKind.WELCOME))
+        self.assertEqual([ReplyText.WELCOME], [reply.body for reply in harness.messenger.replies])

@@ -3,6 +3,8 @@
 .gcloudignore
 .git/
 .gitignore
+.gitattributes
+.github/
 .venv/
 __pycache__/
 *.pyc
@@ -21,5 +23,7 @@ firebase.json
 firebase-debug.log
 README.md
 LICENSE
+CONTRIBUTING.md
+SECURITY.md
 .vscode/
 .idea/

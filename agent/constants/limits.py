@@ -15,7 +15,7 @@ class Limit(ConstantNamespace):
     RETRY_MAX_DELAY_SECONDS = 4.0
     MILLISECONDS_PER_SECOND = 1000
 
-    # Sizes. WhatsApp voice notes are Opus at roughly 16-24 kbit/s, so 1 MB is about 5 minutes.
+    # Sizes. Voice notes are Opus at roughly 16-32 kbit/s, so 1 MB is about 5 minutes.
     MAX_AUDIO_BYTES = 1_000_000
     MAX_JSON_BYTES = 1_000_000
     MAX_TEXT_CHARS = 4_000
@@ -40,7 +40,7 @@ class Limit(ConstantNamespace):
     MEMORY_ENTRIES = 20
     MEMORY_DAYS = 30
     MAX_LABEL_CHARS = 8
-    # Scratchpad: a change or question waiting for your answer lives as long as WhatsApp's reply window.
+    # Scratchpad: how long a change or question waits for your answer (also WhatsApp's reply window).
     PENDING_HOURS = 24
     MAX_QUESTION_CHARS = 300
     MAX_OPTIONS = 10
@@ -49,9 +49,12 @@ class Limit(ConstantNamespace):
     CLASH_LOOKUP = 10
     MAX_CLASHES = 3
 
-    # WhatsApp interactive messages (Meta's limits).
+    # Tappable answers: WhatsApp's limits; Telegram uses the first two to choose its layout.
     MAX_REPLY_BUTTONS = 3
     BUTTON_TITLE_CHARS = 20
     MAX_LIST_ROWS = 10
     ROW_TITLE_CHARS = 24
     ROW_DESCRIPTION_CHARS = 72
+
+    # Telegram allows 4,096 characters and counts most emojis as two.
+    TELEGRAM_REPLY_CHARS = 4_000

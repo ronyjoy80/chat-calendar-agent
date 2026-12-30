@@ -1,1 +1,1 @@
-"""WhatsApp to Google Calendar agent."""
+"""Chat to Google Calendar agent."""

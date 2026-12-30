@@ -26,7 +26,7 @@ class VoiceNoteHandler(MessageHandler):
             raise PermanentIntegrationError(ErrorMessage.MEDIA_ID_MISSING)
         services = self.services
         try:
-            # Downloaded on every attempt: Meta's media address only lives about five minutes.
+            # Downloaded on every attempt: the chat apps' media addresses live from five minutes to an hour.
             clip = services.messenger.download_media(message.media_id)
         except AudioTooLongError:
             LOGGER.info(LogMessage.AUDIO_TOO_LONG)

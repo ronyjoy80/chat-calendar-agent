@@ -1,4 +1,4 @@
-"""Loads webhook fixtures and builds the HTTP requests Meta and Cloud Tasks would send."""
+"""Loads webhook fixtures and builds the HTTP requests the chat apps and Cloud Tasks would send."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from agent.adapters.whatsapp.webhook_security import WebhookSignature
 from agent.constants.http import HttpHeader, HttpMethod
 from agent.interface.http_messages import InboundHttpRequest
 from tests.constants.paths import SuitePath
+from tests.constants.telegram import TelegramSample
 from tests.constants.values import SampleValue
 from tests.support.paths import ProjectPaths
 
@@ -21,7 +22,7 @@ class FixtureLoader:
 
 
 class RequestFactory:
-    """Builds framework-free requests: Meta's signed webhook POSTs, its GET check, and Cloud Tasks calls."""
+    """Builds framework-free requests: the chat apps' webhook POSTs, Meta's GET check, and Cloud Tasks calls."""
 
     def __init__(self, app_secret: str = SampleValue.APP_SECRET) -> None:
         self._signature = WebhookSignature(app_secret)
@@ -29,6 +30,10 @@ class RequestFactory:
     def signed_post(self, body: bytes) -> InboundHttpRequest:
         """A POST signed the way Meta signs it."""
         return self.post(body, {HttpHeader.HUB_SIGNATURE: self._signature.expected(body)})
+
+    def telegram_post(self, body: bytes, secret: str = TelegramSample.WEBHOOK_SECRET) -> InboundHttpRequest:
+        """A POST carrying the secret Telegram was given."""
+        return self.post(body, {HttpHeader.TELEGRAM_SECRET: secret})
 
     def post(self, body: bytes, headers: Mapping[str, str] | None = None) -> InboundHttpRequest:
         """A POST with the given headers (names are lower-cased like the framework reader does)."""

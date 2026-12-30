@@ -7,10 +7,10 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from agent.application.reply_composer import ReplyComposer
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import ChangeKind
 from agent.constants.logs import LogMessage
 from agent.constants.replies import ButtonLabel, Emoji
-from agent.constants.whatsapp import ButtonId
 from agent.core.errors import EventGoneError
 from agent.domain.clock import Clock
 from agent.domain.memory_policy import MemoryPolicy

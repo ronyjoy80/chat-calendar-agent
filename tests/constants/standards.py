@@ -21,8 +21,8 @@ class StandardsScope(ConstantNamespace):
     ENUM_BASES = frozenset({"Enum", "StrEnum", "IntEnum"})
     DATACLASS = "dataclass"
     DUNDER = "__"
-    # Methods Python's own HTTP server calls by name.
-    CALLED_BY_LIBRARIES = frozenset({"do_GET", "log_message"})
+    # Methods and settings Python's own HTTP server looks up by name.
+    CALLED_BY_LIBRARIES = frozenset({"do_GET", "log_message", "timeout"})
 
 
 class StandardsText(ConstantNamespace):

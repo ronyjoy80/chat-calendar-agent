@@ -17,9 +17,9 @@ LOGGER = logging.getLogger(__name__)
 
 
 class WebhookEndpoint:
-    """Answers Meta: the one-time subscription check (GET) and message deliveries (POST).
+    """Answers one chat app: the one-time subscription check (GET) and message deliveries (POST).
 
-    A 200 tells Meta the delivery is safe with us. A 5xx makes Meta deliver it again later,
+    A 200 tells the chat app the delivery is safe with us. A 5xx makes it deliver again later,
     which is what we want when queueing failed.
     """
 

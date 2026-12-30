@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import unittest
 
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import Intent, LedgerStatus
 from agent.constants.replies import Emoji, ReplyText
-from agent.constants.whatsapp import ButtonId
 from agent.core.errors import PermanentIntegrationError, TransientIntegrationError
 from agent.domain.models import ChangeRequest
 from tests.constants.values import SampleText, SampleValue

@@ -11,7 +11,7 @@ class FirestoreCollection(ConstantNamespace):
 
 
 class LedgerField(ConstantNamespace):
-    """Field names of one ledger document (one per WhatsApp message)."""
+    """Field names of one ledger document (one per message)."""
 
     MESSAGE_ID = "message_id"
     SENDER = "sender"

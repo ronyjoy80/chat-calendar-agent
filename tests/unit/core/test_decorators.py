@@ -6,6 +6,7 @@ import logging
 import unittest
 from typing import Any
 
+from agent.constants.http import HttpHeader
 from agent.constants.limits import Limit
 from agent.constants.logs import LogField, LogStageName
 from agent.core import decorators
@@ -97,6 +98,8 @@ class LogStageTest(unittest.TestCase):
 class RecordingCheck:
     """A signature check that remembers what it was asked and can refuse."""
 
+    header = HttpHeader.HUB_SIGNATURE
+
     def __init__(self, refuse: bool) -> None:
         self.seen: list[tuple[bytes, str | None]] = []
         self._refuse = refuse
@@ -108,14 +111,14 @@ class RecordingCheck:
 
 
 class SignedCall:
-    """A request with a body and a signature header."""
+    """A request with a body and one header, the signature."""
 
     def __init__(self, body: bytes, signature: str) -> None:
         self.body = body
         self._signature = signature
 
     def header(self, name: str) -> str | None:
-        return self._signature
+        return self._signature if name == HttpHeader.HUB_SIGNATURE else None
 
 
 class GuardedService:

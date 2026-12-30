@@ -10,7 +10,7 @@ from agent.domain.models import InboundMessage, LedgerRecord
 
 
 class MessageLedger(ABC):
-    """Remembers each message: to skip Meta's repeat deliveries, and to know which events a message made (for Undo)."""
+    """Remembers each message: to skip repeat deliveries, and to know which events a message made (for Undo)."""
 
     @abstractmethod
     def claim(self, message: InboundMessage) -> bool:

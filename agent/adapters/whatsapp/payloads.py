@@ -6,9 +6,10 @@ from collections.abc import Sequence
 from typing import Any
 
 from agent.constants.limits import Limit
-from agent.constants.replies import ButtonLabel, ReplyText
+from agent.constants.replies import ButtonLabel
 from agent.constants.whatsapp import WhatsAppField, WhatsAppMessageType, WhatsAppValue
 from agent.domain.models import ReplyButton
+from agent.domain.text_limit import TextLimit
 
 
 class GraphMessageBuilder:
@@ -18,7 +19,7 @@ class GraphMessageBuilder:
         """A plain text reply."""
         return {
             **self._envelope(to, WhatsAppMessageType.TEXT),
-            WhatsAppField.TEXT: {WhatsAppField.PREVIEW_URL: False, WhatsAppField.BODY: self.fit(body)},
+            WhatsAppField.TEXT: {WhatsAppField.PREVIEW_URL: False, WhatsAppField.BODY: TextLimit.fit(body, Limit.MAX_REPLY_CHARS)},
         }
 
     def buttons(self, to: str, body: str, buttons: Sequence[ReplyButton]) -> dict[str, Any]:
@@ -37,7 +38,7 @@ class GraphMessageBuilder:
             **self._envelope(to, WhatsAppMessageType.INTERACTIVE),
             WhatsAppField.INTERACTIVE: {
                 WhatsAppField.TYPE: kind,
-                WhatsAppField.BODY: {WhatsAppField.TEXT: self.fit(body)},
+                WhatsAppField.BODY: {WhatsAppField.TEXT: TextLimit.fit(body, Limit.MAX_REPLY_CHARS)},
                 WhatsAppField.ACTION: action,
             },
         }
@@ -57,12 +58,6 @@ class GraphMessageBuilder:
             WhatsAppField.MESSAGE_ID: message_id,
         }
 
-    def fit(self, body: str, limit: int = Limit.MAX_REPLY_CHARS) -> str:
-        """Cut text to `limit` characters, ending with "…" when it was longer."""
-        if len(body) <= limit:
-            return body
-        return body[: limit - len(ReplyText.ELLIPSIS)] + ReplyText.ELLIPSIS
-
     def _button_action(self, buttons: Sequence[ReplyButton]) -> dict[str, Any]:
         return {
             WhatsAppField.BUTTONS: [
@@ -79,10 +74,10 @@ class GraphMessageBuilder:
         for button in buttons[: Limit.MAX_LIST_ROWS]:
             row = {
                 WhatsAppField.ID: button.button_id,
-                WhatsAppField.TITLE: self.fit(button.title, Limit.ROW_TITLE_CHARS),
+                WhatsAppField.TITLE: TextLimit.fit(button.title, Limit.ROW_TITLE_CHARS),
             }
             if len(button.title) > Limit.ROW_TITLE_CHARS:
-                row[WhatsAppField.DESCRIPTION] = self.fit(button.title, Limit.ROW_DESCRIPTION_CHARS)
+                row[WhatsAppField.DESCRIPTION] = TextLimit.fit(button.title, Limit.ROW_DESCRIPTION_CHARS)
             rows.append(row)
         return {WhatsAppField.BUTTON: ButtonLabel.CHOOSE, WhatsAppField.SECTIONS: [{WhatsAppField.ROWS: rows}]}
 

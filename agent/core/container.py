@@ -1,4 +1,4 @@
-"""Composition root: builds every object the two Cloud Run functions need."""
+"""Composition root: builds every object the Cloud Run functions need."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from google.cloud import firestore, tasks_v2
 
-# Importing the handlers package and the Gemini adapter registers them with their registries.
+# Importing the handlers, the Gemini adapter and the chat apps registers them with their registries.
 import agent.application.handlers  # noqa: F401
 from agent.adapters.calendar.google_calendar import GoogleCalendarGateway
 from agent.adapters.cloud_tasks.queue import CloudTasksQueue
@@ -15,11 +15,9 @@ from agent.adapters.firestore.conversation_store import FirestoreConversationSto
 from agent.adapters.firestore.ledger import FirestoreMessageLedger
 from agent.adapters.gemini import extractor as gemini_extractor  # noqa: F401
 from agent.adapters.google_errors import GoogleApiErrorMapper
-from agent.adapters.whatsapp.graph_client import GraphHttpClient
-from agent.adapters.whatsapp.messenger import WhatsAppMessenger
-from agent.adapters.whatsapp.payloads import GraphMessageBuilder
-from agent.adapters.whatsapp.webhook_parser import WebhookPayloadParser
-from agent.adapters.whatsapp.webhook_security import WebhookChallenge, WebhookSignature
+from agent.adapters.routing_messenger import RoutingMessenger
+from agent.adapters.telegram import channel as telegram_channel  # noqa: F401
+from agent.adapters.whatsapp import channel as whatsapp_channel  # noqa: F401
 from agent.application.change_applier import ChangeApplier
 from agent.application.change_planner import ChangePlanner
 from agent.application.clash_finder import ClashFinder
@@ -41,6 +39,7 @@ from agent.domain.memory_policy import MemoryPolicy
 from agent.domain.scheduling import EventTimePolicy
 from agent.interface.endpoints import WebhookEndpoint, WorkerEndpoint
 from agent.ports.calendar import CalendarGateway
+from agent.ports.channel import ChannelFactory
 from agent.ports.conversation import ConversationStore
 from agent.ports.extractor import ActionItemExtractor, ExtractorConfig, ExtractorFactory
 from agent.ports.ledger import MessageLedger
@@ -58,6 +57,7 @@ class ServiceContainer:
 
     def __init__(self, loader: SettingsLoader | None = None) -> None:
         self._loader = loader or SettingsLoader()
+        self._webhooks: dict[str, WebhookEndpoint] = {}
         LoggingSetup.configure(self._loader.log_level())
 
     # Shared by both functions.
@@ -82,7 +82,7 @@ class ServiceContainer:
     def ledger(self) -> MessageLedger:
         return FirestoreMessageLedger(self.firestore_client, self.clock, self.google_errors)
 
-    # Webhook function.
+    # Webhook functions.
 
     @cached_property
     def queue(self) -> WorkQueue:
@@ -94,21 +94,12 @@ class ServiceContainer:
             self.google_errors,
         )
 
-    @cached_property
-    def intake(self) -> WebhookIntake:
-        settings = self._loader.webhook()
-        return WebhookIntake(
-            signature_check=WebhookSignature(settings.app_secret),
-            challenge=WebhookChallenge(settings.verify_token),
-            parser=WebhookPayloadParser(),
-            ledger=self.ledger,
-            queue=self.queue,
-            allowed_senders=settings.allowed_senders,
-        )
-
-    @cached_property
-    def webhook_endpoint(self) -> WebhookEndpoint:
-        return WebhookEndpoint(self.intake)
+    def webhook_endpoint(self, channel_name: str) -> WebhookEndpoint:
+        """The public webhook of one chat app, built on its first call."""
+        if channel_name not in self._webhooks:
+            webhook = ChannelFactory().create(channel_name, self._loader).webhook()
+            self._webhooks[channel_name] = WebhookEndpoint(WebhookIntake(webhook, self.ledger, self.queue))
+        return self._webhooks[channel_name]
 
     # Worker function.
 
@@ -118,8 +109,8 @@ class ServiceContainer:
 
     @cached_property
     def messenger(self) -> Messenger:
-        settings = self._loader.whatsapp_api()
-        return WhatsAppMessenger(GraphHttpClient(settings), GraphMessageBuilder(), settings.phone_number_id)
+        channels = [ChannelFactory().create(name, self._loader) for name in self._loader.channels()]
+        return RoutingMessenger({channel.id_prefix: channel.messenger() for channel in channels})
 
     @cached_property
     def extractor(self) -> ActionItemExtractor:

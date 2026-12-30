@@ -8,9 +8,9 @@ from agent.application.handlers import button_actions  # noqa: F401  (registers 
 from agent.application.handlers.base import MessageHandler, MessageHandlerRegistry
 from agent.application.handlers.button_base import ButtonAnswer, ButtonAnswerRegistry
 from agent.constants.app import Separator
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import MessageKind
 from agent.constants.logs import LogMessage
-from agent.constants.whatsapp import ButtonId
 from agent.core.errors import RegistryError
 from agent.domain.models import HandlerOutcome, InboundMessage
 

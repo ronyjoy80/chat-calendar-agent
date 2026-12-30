@@ -1,0 +1,32 @@
+{
+  "update_id": 900000006,
+  "callback_query": {
+    "id": "3006477107286458001",
+    "from": {
+      "id": 700000001,
+      "is_bot": false,
+      "first_name": "Test",
+      "username": "test_user",
+      "language_code": "en"
+    },
+    "message": {
+      "message_id": 21,
+      "from": {
+        "id": 100000001,
+        "is_bot": true,
+        "first_name": "Calendar",
+        "username": "test_calendar_bot"
+      },
+      "chat": {
+        "id": 700000001,
+        "first_name": "Test",
+        "username": "test_user",
+        "type": "private"
+      },
+      "date": 1796358610,
+      "text": "Shall I do this?"
+    },
+    "chat_instance": "-1000000000000000001",
+    "data": "yes:tg.700000001.11"
+  }
+}

@@ -26,11 +26,11 @@ class WebhookRejected(AgentError):
 
 
 class TransientIntegrationError(AgentError):
-    """Meta or Google failed for a passing reason (rate limit, 5xx, timeout); trying again may work."""
+    """A chat app or Google failed for a passing reason (rate limit, 5xx, timeout); trying again may work."""
 
 
 class PermanentIntegrationError(AgentError):
-    """Meta or Google refused for a reason that a retry will not change."""
+    """A chat app or Google refused for a reason that a retry will not change."""
 
 
 class ResponseTooLargeError(PermanentIntegrationError):

@@ -1,4 +1,4 @@
-"""The real functions-framework loads main.py and routes HTTP requests to both entry points."""
+"""The real functions-framework loads main.py and routes HTTP requests to every entry point."""
 
 from __future__ import annotations
 
@@ -44,6 +44,16 @@ class FunctionsFrameworkTest(unittest.TestCase):
         client = self.client(FrameworkSample.WEBHOOK_TARGET)
         with self.assertLogs():
             accepted = client.post(FrameworkSample.ROOT_PATH, data=body, headers=dict(signed.headers))
+            refused = client.post(FrameworkSample.ROOT_PATH, data=body)
+        self.assertEqual(HttpStatus.OK, accepted.status_code)
+        self.assertEqual(HttpStatus.FORBIDDEN, refused.status_code)
+
+    def test_telegram_webhook_accepts_only_calls_with_the_secret(self) -> None:
+        body = FixtureLoader().load(FixtureName.TELEGRAM_TEXT)
+        headers = dict(RequestFactory().telegram_post(body).headers)
+        client = self.client(FrameworkSample.TELEGRAM_TARGET)
+        with self.assertLogs():
+            accepted = client.post(FrameworkSample.ROOT_PATH, data=body, headers=headers)
             refused = client.post(FrameworkSample.ROOT_PATH, data=body)
         self.assertEqual(HttpStatus.OK, accepted.status_code)
         self.assertEqual(HttpStatus.FORBIDDEN, refused.status_code)
