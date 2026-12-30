@@ -1,0 +1,25 @@
+# Only the agent code, main.py and requirements.txt are uploaded to Cloud Run.
+# Secrets, tests, tools and docs never leave your computer.
+.gcloudignore
+.git/
+.gitignore
+.venv/
+__pycache__/
+*.pyc
+secrets/
+client_secret*.json
+.env
+tests/
+tools/
+deploy/
+docs/
+site/
+firebase.json
+.firebaserc
+.firebaserc.example
+.firebase/
+firebase-debug.log
+README.md
+LICENSE
+.vscode/
+.idea/

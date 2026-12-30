@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy - Calendar Agent</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Privacy policy</h1>
+    <p>Last updated: 5 December 2026</p>
+    <p>
+      Calendar Agent is a personal tool that turns WhatsApp messages sent to it into Google
+      Calendar events for its owner. This page says what it receives, what it keeps and for how long.
+    </p>
+
+    <h2>What the agent receives</h2>
+    <ul>
+      <li>Text messages and voice notes sent to the agent's WhatsApp number, through Meta's WhatsApp Cloud API.</li>
+      <li>The sender's phone number, used only to check that the sender is on the allow-list.</li>
+    </ul>
+
+    <h2>How messages are processed</h2>
+    <p>
+      The text or voice note is sent to Google's Gemini API, which finds the things to do in it.
+      The titles, times and colours of the events the agent remembers (see below), and any change or
+      question waiting for an answer, are sent with it, so that "make the last meeting red" is
+      understood.
+      The agent uses Gemini's free tier, under which Google may use the content to improve its
+      products. The events found are added to the owner's Google Calendar. A voice note's
+      transcript is put in the event's notes.
+    </p>
+
+    <h2>What the agent keeps</h2>
+    <ul>
+      <li>
+        For each message: its WhatsApp message id, the sender's number, the kind of message, its
+        status, the time it arrived and the ids of the calendar events it created. These are kept
+        in Google Cloud Firestore so the same message is never added twice and so Undo can remove
+        its events. They are deleted automatically after 30 days.
+      </li>
+      <li>
+        For each sender: the events the agent added or changed in the last 30 days (at most 20),
+        each with its calendar event id, title, time, colour and when it was last touched, so you
+        can say things like "make the last meeting red". They are kept in Firestore under a code
+        made from the phone number, not the number itself, and deleted automatically 30 days after
+        the last change.
+      </li>
+      <li>
+        A change waiting for your Yes, with the event it would add or change (title, time, place
+        and notes; for a voice note the notes hold its transcript), or a question waiting for your
+        answer, with its possible answers. It is kept until you answer, a newer request replaces it,
+        or 24 hours pass.
+      </li>
+      <li>
+        Apart from that, the agent does not keep the message text or the voice note. They are held
+        in a Google Cloud task queue only until the message has been processed.
+      </li>
+      <li>The Google Calendar access token is kept in Google Cloud Secret Manager.</li>
+    </ul>
+
+    <h2>Google user data</h2>
+    <p>
+      The agent asks for one Google permission: <em>View and edit events on all your calendars</em>
+      (<code>calendar.events</code>). It uses it only to add, change or remove the events you
+      approve with Yes, to delete the events it added when you press Undo, and to look up which
+      events are already in your calendar at the time of a new or moved event, so it can warn you of
+      a clash. For that check it reads the title and time of the overlapping events and shows them
+      to you in its WhatsApp reply; it does not store them. It changes only events it added or
+      changed itself.
+      Google user data is not shared with anyone, not sold, not used for advertising and not used
+      to train AI models.
+    </p>
+    <p>
+      The agent's use of information received from Google APIs follows the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+      including the Limited Use requirements.
+    </p>
+
+    <h2>Removing access and data</h2>
+    <ul>
+      <li>Remove the agent's calendar access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+      <li>Message records delete themselves after 30 days.</li>
+      <li>The agent's memory of its events deletes itself 30 days after the last change; a waiting change or question is dropped after 24 hours.</li>
+      <li>Events the agent created stay in your calendar until you delete them, like any other event.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Use the support email shown on the Google sign-in screen of Calendar Agent.</p>
+
+    <p><a href="index.html">Home</a></p>
+  </main>
+</body>
+</html>

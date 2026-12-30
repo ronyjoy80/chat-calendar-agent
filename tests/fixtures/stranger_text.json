@@ -1,0 +1,27 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "100000000000000",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {"display_phone_number": "15550000000", "phone_number_id": "100000000000001"},
+            "contacts": [{"profile": {"name": "Someone Else"}, "wa_id": "919800000099"}],
+            "messages": [
+              {
+                "from": "919800000099",
+                "id": "wamid.TEST000007",
+                "timestamp": "1796358600",
+                "type": "text",
+                "text": {"body": "Add a meeting with me tomorrow"}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

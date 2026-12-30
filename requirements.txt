@@ -1,0 +1,10 @@
+# Runtime dependencies: Google's own libraries only, pinned to the versions the tests ran against.
+# tzdata is the IANA time-zone data the Python docs recommend where the OS has none (Windows);
+# it is maintained by the CPython core team.
+functions-framework==3.10.2
+google-api-python-client==2.203.0
+google-auth==2.63.3
+google-cloud-firestore==2.34.2
+google-cloud-tasks==2.26.0
+google-genai==3.7.0
+tzdata==2026.6

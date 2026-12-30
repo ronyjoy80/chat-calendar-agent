@@ -1,0 +1,39 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "100000000000000",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {"display_phone_number": "15550000000", "phone_number_id": "100000000000001"},
+            "statuses": [
+              {
+                "id": "wamid.OUT000002",
+                "status": "sent",
+                "timestamp": "1796358610",
+                "recipient_id": "919800000001"
+              },
+              {
+                "id": "wamid.OUT000002",
+                "status": "failed",
+                "timestamp": "1796358611",
+                "recipient_id": "919800000001",
+                "errors": [
+                  {
+                    "code": 131009,
+                    "title": "Parameter value is not valid",
+                    "message": "Parameter value is not valid",
+                    "error_data": {"details": "Button title length invalid"}
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
