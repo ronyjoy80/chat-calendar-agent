@@ -1,5 +1,12 @@
 # Changelog
 
+## 30 Dec 2026: checks on every pull request
+
+- GitHub runs the whole test suite, with the coding-standards scan, on Windows and Linux for every
+  pull request and for `main`.
+- New: `CONTRIBUTING.md` (set-up, rules, how to add an AI provider), `SECURITY.md` (private
+  reports) and a pull request template.
+
 ## 30 Dec 2026: public on GitHub
 
 - Published as `chat-calendar-agent` under the MIT licence. `main` changes through pull requests.

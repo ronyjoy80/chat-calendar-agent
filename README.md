@@ -1,5 +1,7 @@
 # Chat calendar agent
 
+[![tests](https://github.com/ronyjoy80/chat-calendar-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/ronyjoy80/chat-calendar-agent/actions/workflows/tests.yml)
+
 Send or forward a message (text or voice note) to your own bot, and it puts the things to do in
 your Google Calendar.
 
@@ -47,6 +49,11 @@ Set up the accounts and deploy: [docs/SETUP.md](docs/SETUP.md).
 - [Decision log](docs/DECISION_LOG.md): why things are the way they are
 - [Changelog](docs/CHANGELOG.md)
 - [Setup and deploy](docs/SETUP.md)
+
+## Contributing
+
+Changes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) explains.
 
 ## Licence
 
