@@ -7,12 +7,16 @@ import unittest
 
 from agent.adapters.calendar.google_calendar import GoogleCalendarGateway
 from agent.adapters.gemini.extractor import GeminiActionItemExtractor
-from agent.adapters.whatsapp.messenger import WhatsAppMessenger
+from agent.adapters.routing_messenger import RoutingMessenger
 from agent.constants.app import Defaults, EnvVar
+from agent.constants.channels import ChannelName
 from agent.core.config import SettingsLoader
 from agent.core.container import ServiceContainer
-from agent.core.errors import ConfigurationError
+from agent.core.errors import ConfigurationError, RegistryError
+from tests.constants.settings import SampleSettings
+from tests.constants.telegram import TelegramSample
 from tests.constants.values import SampleValue
+from tests.support.fakes import FakeLedger, FakeQueue
 
 
 class ServiceContainerTest(unittest.TestCase):
@@ -43,7 +47,7 @@ class ServiceContainerTest(unittest.TestCase):
 
     def test_worker_pieces_are_built_from_settings(self) -> None:
         container = self.container()
-        self.assertIsInstance(container.messenger, WhatsAppMessenger)
+        self.assertIsInstance(container.messenger, RoutingMessenger)
         self.assertIsInstance(container.extractor, GeminiActionItemExtractor)
         self.assertIsInstance(container.calendar, GoogleCalendarGateway)
         self.assertEqual(Defaults.TIME_ZONE, container.zone.key)
@@ -55,6 +59,27 @@ class ServiceContainerTest(unittest.TestCase):
 
     def test_a_missing_secret_fails_only_the_piece_that_needs_it(self) -> None:
         container = self.container(**{EnvVar.GEMINI_API_KEY: SampleValue.BLANK})
-        self.assertIsInstance(container.messenger, WhatsAppMessenger)
+        self.assertIsInstance(container.messenger, RoutingMessenger)
         with self.assertRaises(ConfigurationError):
             container.extractor
+
+    def test_an_unknown_chat_app_is_answered_with_the_ones_to_choose_from(self) -> None:
+        container = self.container(**{EnvVar.CHANNELS: SampleValue.UNKNOWN_CHANNEL})
+        with self.assertRaises(RegistryError) as raised:
+            container.messenger
+        self.assertIn(ChannelName.WHATSAPP, str(raised.exception))
+
+    def test_telegram_alone_needs_no_whatsapp_secrets(self) -> None:
+        environ = {EnvVar.CHANNELS: ChannelName.TELEGRAM, EnvVar.TELEGRAM_BOT_TOKEN: TelegramSample.BOT_TOKEN}
+        self.assertIsInstance(ServiceContainer(SettingsLoader(environ)).messenger, RoutingMessenger)
+        with self.assertRaises(ConfigurationError):
+            ServiceContainer(SettingsLoader({EnvVar.CHANNELS: ChannelName.TELEGRAM})).messenger
+
+    def test_each_webhook_is_built_once_from_its_own_settings(self) -> None:
+        container = self.container(**SampleSettings.WEBHOOKS)
+        # Stand-ins for the two Google Cloud clients, which ask for a sign-in when they are built.
+        container.ledger = FakeLedger()
+        container.queue = FakeQueue()
+        telegram = container.webhook_endpoint(ChannelName.TELEGRAM)
+        self.assertIs(telegram, container.webhook_endpoint(ChannelName.TELEGRAM))
+        self.assertIsNot(telegram, container.webhook_endpoint(ChannelName.WHATSAPP))

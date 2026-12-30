@@ -1,4 +1,4 @@
-"""Chat with the agent in a terminal: real Gemini and your real Google Calendar, with the terminal in place of WhatsApp.
+"""Chat with the agent in a terminal: real Gemini and your real Google Calendar, with the terminal in place of the chat app.
 
 Run from the project root:  python -m tools.local_chat
 It reads the Gemini key and the Calendar credentials from the git-ignored secrets folder
@@ -20,6 +20,7 @@ from typing import TextIO
 from agent.adapters.local.console_messenger import ConsoleMessenger
 from agent.adapters.local.memory_stores import InMemoryConversationStore, InMemoryLedger
 from agent.constants.app import Encoding, EnvVar, ModuleName, Separator
+from agent.constants.audio import AudioType
 from agent.constants.categories import MessageKind
 from agent.constants.local_chat import LocalChatCli, LocalChatCommandWord, LocalChatText, LocalChatValue
 from agent.core.config import SettingsLoader
@@ -65,7 +66,7 @@ class LocalSecrets:
 
 
 class LocalServiceContainer(ServiceContainer):
-    """The worker exactly as deployed, except that WhatsApp is the terminal and Firestore is memory that lasts while the chat runs."""
+    """The worker exactly as deployed, except that the chat app is the terminal and Firestore is memory that lasts while the chat runs."""
 
     def __init__(self, loader: SettingsLoader, console: ConsoleMessenger) -> None:
         super().__init__(loader)
@@ -85,7 +86,7 @@ class LocalServiceContainer(ServiceContainer):
 
 
 class ChatInput:
-    """Turns one typed line into the message WhatsApp would have delivered: text, a tap on a numbered answer, or a voice note."""
+    """Turns one typed line into the message a chat app would have delivered: text, a tap on a numbered answer, or a voice note."""
 
     def __init__(self, container: LocalServiceContainer) -> None:
         self._container = container
@@ -106,7 +107,7 @@ class ChatInput:
         if not name:
             raise LocalChatError(LocalChatText.NO_VOICE_FILE)
         path = Path(name)
-        mime_type = LocalChatValue.AUDIO_MIME.get(path.suffix.lower())
+        mime_type = AudioType.BY_SUFFIX.get(path.suffix.lower())
         if mime_type is None:
             raise LocalChatError(LocalChatText.UNKNOWN_AUDIO)
         if not path.is_file():
@@ -137,7 +138,7 @@ class ChatInput:
 
 
 class LocalChat:
-    """The read-reply loop: each line goes through the same pipeline a WhatsApp message goes through in the worker."""
+    """The read-reply loop: each line goes through the same pipeline a chat message goes through in the worker."""
 
     def __init__(
         self,
@@ -175,7 +176,7 @@ class LocalChat:
             return
         container = self._container
         container.ledger.claim(message)
-        # One attempt only: a failure is answered with the same apology WhatsApp would show.
+        # One attempt only: a failure is answered with the same apology the chat app would show.
         container.pipeline.process(message, final_attempt=True)
 
     def memory(self) -> str:

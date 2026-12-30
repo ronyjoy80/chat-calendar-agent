@@ -1,4 +1,4 @@
-"""Fixed calendar event ids derived from the WhatsApp message."""
+"""Fixed calendar event ids derived from the message."""
 
 from __future__ import annotations
 

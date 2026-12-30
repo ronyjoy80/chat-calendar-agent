@@ -1,4 +1,4 @@
-"""Port: how the agent talks back to you on WhatsApp."""
+"""Port: how the agent talks back to you in a chat app."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from agent.domain.models import AudioClip, ReplyButton
 
 
 class Messenger(ABC):
-    """Sends replies and reactions to your WhatsApp and fetches the voice notes you send."""
+    """Sends replies and reactions to your chat and fetches the voice notes you send."""
 
     @abstractmethod
     def download_media(self, media_id: str) -> AudioClip:
@@ -25,8 +25,8 @@ class Messenger(ABC):
 
     @abstractmethod
     def react(self, to: str, message_id: str, emoji: str) -> None:
-        """Put an emoji reaction on one of your messages (free on WhatsApp)."""
+        """Put an emoji reaction on one of your messages."""
 
     @abstractmethod
     def mark_read(self, message_id: str) -> None:
-        """Show blue ticks on one of your messages."""
+        """Show that one of your messages was seen: blue ticks on WhatsApp, "typing…" on Telegram."""

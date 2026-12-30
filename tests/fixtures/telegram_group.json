@@ -1,0 +1,20 @@
+{
+  "update_id": 900000008,
+  "message": {
+    "message_id": 16,
+    "from": {
+      "id": 700000001,
+      "is_bot": false,
+      "first_name": "Test",
+      "username": "test_user",
+      "language_code": "en"
+    },
+    "chat": {
+      "id": -100700000001,
+      "title": "Test group",
+      "type": "supergroup"
+    },
+    "date": 1796358600,
+    "text": "Dentist on Friday at 4pm"
+  }
+}

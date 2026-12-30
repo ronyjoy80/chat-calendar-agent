@@ -1,0 +1,18 @@
+{
+  "update_id": 900000007,
+  "message": {
+    "message_id": 1,
+    "from": {
+      "id": 700000099,
+      "is_bot": false,
+      "first_name": "Stranger"
+    },
+    "chat": {
+      "id": 700000099,
+      "first_name": "Stranger",
+      "type": "private"
+    },
+    "date": 1796358600,
+    "text": "Dentist on Friday at 4pm"
+  }
+}

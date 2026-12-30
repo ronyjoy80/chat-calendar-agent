@@ -1,4 +1,4 @@
-"""Messenger that prints the agent's replies in the terminal instead of sending them on WhatsApp."""
+"""Messenger that prints the agent's replies in the terminal instead of sending them to a chat app."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from agent.ports.messenger import Messenger
 
 
 class ConsoleMessenger(Messenger):
-    """Prints replies and reactions; the answers under the latest reply are numbered and stand in for WhatsApp's buttons.
+    """Prints replies and reactions; the answers under the latest reply are numbered and stand in for a chat app's buttons.
 
     Voice notes are files on this computer, registered with add_media and read like a
-    download, with the same 1 MB cap as WhatsApp's.
+    download, with the same 1 MB cap.
     """
 
     def __init__(self, output: TextIO | None = None) -> None:

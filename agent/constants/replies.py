@@ -1,4 +1,4 @@
-"""Everything the agent says back to you on WhatsApp: reply texts, button labels and reactions."""
+"""Everything the agent says back to you in the chat: reply texts, button labels and reactions."""
 
 from types import MappingProxyType
 
@@ -9,6 +9,12 @@ from agent.constants.categories import ChangeKind
 class ReplyText(ConstantNamespace):
     """Reply messages; templates are filled with str.format."""
 
+    WELCOME = (
+        "Hi! Tell me what is coming up, in a message or a voice note, and I will put it in your Google Calendar "
+        "after you say yes.\n\n"
+        "Try: “Dentist on Friday at 4pm”.\n"
+        "Then: “move it to 5pm”, “make it red” or “remove it”."
+    )
     UNDO_HINT = "Tap Undo if this is wrong."
     UNDONE = "Removed {} event(s) from your calendar."
     UNDO_NOTHING = "There is nothing to undo for that message."
@@ -74,7 +80,7 @@ class ButtonLabel(ConstantNamespace):
 
 
 class Emoji(ConstantNamespace):
-    """Reactions the agent puts on your message (reactions are free on WhatsApp)."""
+    """Reactions the agent puts on your message (reactions are free on WhatsApp; Telegram has its own stand-ins)."""
 
     DONE = "✅"
     NO_ACTION = "\U0001f44c"

@@ -61,7 +61,7 @@ class UnusedDefinitionFinder:
                 yield item.name, item.lineno
         elif isinstance(item, ast.Assign) and not self._is_enum(owner):
             for target in item.targets:
-                if isinstance(target, ast.Name):
+                if isinstance(target, ast.Name) and target.id not in StandardsScope.CALLED_BY_LIBRARIES:
                     yield target.id, item.lineno
 
     def _is_enum(self, node: ast.ClassDef) -> bool:

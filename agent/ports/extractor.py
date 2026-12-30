@@ -22,7 +22,7 @@ class ExtractorConfig:
 
 
 class ActionItemExtractor(ABC):
-    """Reads one WhatsApp message (text or voice note), with what the agent remembers, and returns what it asks for."""
+    """Reads one message (text or voice note), with what the agent remembers, and returns what it asks for."""
 
     @classmethod
     @abstractmethod

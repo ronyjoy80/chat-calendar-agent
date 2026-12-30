@@ -44,8 +44,8 @@ class PromptField(ConstantNamespace):
 class GeminiText(ConstantNamespace):
     """Text sent to the model next to the user's message."""
 
-    TEXT_MESSAGE = "WhatsApp message:\n{}"
-    AUDIO_MESSAGE = "The WhatsApp message is the attached voice note."
+    TEXT_MESSAGE = "Message:\n{}"
+    AUDIO_MESSAGE = "The message is the attached voice note."
 
 
 class MemoryPromptText(ConstantNamespace):
@@ -64,7 +64,6 @@ class MemoryPromptText(ConstantNamespace):
 
 
 class MimeType(ConstantNamespace):
-    """Media types of model answers and audio."""
+    """Media types of model answers."""
 
     JSON = "application/json"
-    OGG = "audio/ogg"

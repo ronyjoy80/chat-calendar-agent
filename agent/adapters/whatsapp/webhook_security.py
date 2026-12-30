@@ -8,6 +8,7 @@ from collections.abc import Mapping
 
 from agent.constants.app import Encoding
 from agent.constants.errors import ErrorMessage
+from agent.constants.http import HttpHeader
 from agent.constants.whatsapp import SignatureFormat, WebhookParam
 from agent.core.errors import WebhookRejected
 from agent.ports.webhook import SubscriptionCheck
@@ -15,6 +16,8 @@ from agent.ports.webhook import SubscriptionCheck
 
 class WebhookSignature:
     """Confirms a webhook body was signed by Meta with the app secret (X-Hub-Signature-256), so nobody else can feed the agent."""
+
+    header = HttpHeader.HUB_SIGNATURE
 
     def __init__(self, app_secret: str) -> None:
         self._key = app_secret.encode(Encoding.UTF8)
@@ -27,11 +30,11 @@ class WebhookSignature:
     def verify(self, body: bytes, signature_header: str | None) -> None:
         """Raise WebhookRejected unless `signature_header` matches `body` (constant-time compare)."""
         if not signature_header:
-            raise WebhookRejected(ErrorMessage.SIGNATURE_MISSING)
+            raise WebhookRejected(ErrorMessage.SIGNATURE_MISSING.format(self.header))
         # Compared as bytes: compare_digest refuses non-ASCII str, and the header is caller-controlled.
         expected = self.expected(body).encode(Encoding.UTF8)
         if not hmac.compare_digest(expected, signature_header.strip().encode(Encoding.UTF8)):
-            raise WebhookRejected(ErrorMessage.SIGNATURE_MISMATCH)
+            raise WebhookRejected(ErrorMessage.SIGNATURE_MISMATCH.format(self.header))
 
 
 class WebhookChallenge(SubscriptionCheck):

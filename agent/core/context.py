@@ -1,4 +1,4 @@
-"""Which WhatsApp message is being handled right now, so every log line can carry its id."""
+"""Which message is being handled right now, so every log line can carry its id."""
 
 from __future__ import annotations
 

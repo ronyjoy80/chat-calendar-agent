@@ -6,12 +6,16 @@ from agent.constants.base import ConstantNamespace
 class EnvVar(ConstantNamespace):
     """Environment variable names; Cloud Run maps the Secret Manager secrets onto some of them."""
 
+    CHANNELS = "CHANNELS"
     WA_APP_SECRET = "WA_APP_SECRET"
     WA_VERIFY_TOKEN = "WA_VERIFY_TOKEN"
     WA_ACCESS_TOKEN = "WA_ACCESS_TOKEN"
     WA_PHONE_NUMBER_ID = "WA_PHONE_NUMBER_ID"
     WA_GRAPH_VERSION = "WA_GRAPH_VERSION"
     ALLOWED_SENDERS = "ALLOWED_SENDERS"
+    TELEGRAM_BOT_TOKEN = "TELEGRAM_BOT_TOKEN"
+    TELEGRAM_WEBHOOK_SECRET = "TELEGRAM_WEBHOOK_SECRET"
+    TELEGRAM_ALLOWED_USERS = "TELEGRAM_ALLOWED_USERS"
     GEMINI_API_KEY = "GEMINI_API_KEY"
     GEMINI_MODEL = "GEMINI_MODEL"
     EXTRACTOR = "EXTRACTOR"
@@ -29,6 +33,8 @@ class EnvVar(ConstantNamespace):
 class Defaults(ConstantNamespace):
     """Values used when an optional setting is not given."""
 
+    # A deployment made before the CHANNELS setting existed is a WhatsApp one.
+    CHANNELS = "whatsapp"
     GRAPH_VERSION = "v23.0"
     # gemini-2.5-flash-lite is closed to new users since late 2026 (404 from the API).
     GEMINI_MODEL = "gemini-3.5-flash-lite"

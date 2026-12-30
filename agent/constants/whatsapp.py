@@ -1,4 +1,4 @@
-"""WhatsApp Cloud API vocabulary: webhook fields, message types, Graph API paths and button ids."""
+"""WhatsApp Cloud API vocabulary: webhook fields, message types and Graph API paths."""
 
 from agent.constants.base import ConstantNamespace
 
@@ -94,16 +94,3 @@ class SignatureFormat(ConstantNamespace):
     """Shape of the X-Hub-Signature-256 header."""
 
     PREFIX = "sha256="
-
-
-class ButtonId(ConstantNamespace):
-    """Ids carried by reply buttons and list rows: "<action>:<message id>", so a tap can be traced back to its message.
-
-    The action word must be a ButtonAction value; a pick also carries the option's number.
-    """
-
-    SEPARATOR = ":"
-    UNDO = "undo:{}"
-    YES = "yes:{}"
-    NO = "no:{}"
-    PICK = "pick:{}:{}"

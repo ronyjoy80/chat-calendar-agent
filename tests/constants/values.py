@@ -12,6 +12,8 @@ class SampleValue(ConstantNamespace):
     STRANGER = "919800000099"
     SENDER_LIST = "+91 98000 00001, 919800000002, , "
     BLANK = "   "
+    BOTH_CHANNELS = " Telegram, whatsapp ,"
+    UNKNOWN_CHANNEL = "carrier-pigeon"
     MESSAGE_ID = "wamid.TEST000001"
     OTHER_MESSAGE_ID = "wamid.TEST000002"
     TAP_MESSAGE_ID = "wamid.TEST000003"

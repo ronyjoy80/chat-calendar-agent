@@ -1,23 +1,38 @@
-"""Values for the adapter tests: Graph API answers, Google errors and model answers."""
+"""Values for the adapter tests: web API answers, Google errors and model answers."""
+
+from types import MappingProxyType
 
 from agent.constants.base import ConstantNamespace
 
 
-class GraphSample(ConstantNamespace):
-    """Meta Graph API paths, answers and failures."""
+class HttpSample(ConstantNamespace):
+    """Addresses, answers and failures of a chat app's web API."""
 
-    PATH = "100000000000001/messages"
-    URL = "https://graph.facebook.com/v99.0/100000000000001/messages"
-    MEDIA_URL = "https://lookaside.fbsbx.example/whatsapp_business/attachments/?mid=1"
-    PLAIN_HTTP_URL = "http://lookaside.fbsbx.example/file"
-    OK_JSON = b'{"messages": [{"id": "wamid.OUT000001"}]}'
+    SERVICE = "Sample API"
+    URL = "https://api.example.test/secret-part/messages"
+    SECRET_PART = "secret-part"
+    PLAIN_HTTP_URL = "http://api.example.test/file"
+    HEADERS = MappingProxyType({"X-Sample": "sample-value"})
+    HEADER = "X-sample"
+    HEADER_VALUE = "sample-value"
+    FIELD = "field"
+    OK_JSON = b'{"field": "ok"}'
     LIST_JSON = b"[1, 2]"
     NOT_JSON = b"<html>"
     ERROR_REASON = "error"
     ERROR_DETAIL = b'{"error": {"message": "Invalid parameter"}}'
     NETWORK_DOWN = "network is down"
-    BEARER = "Bearer test-access-token"
     LONG_REPLY_CHARACTER = "x"
+
+
+class GraphSample(ConstantNamespace):
+    """Meta Graph API paths and answers."""
+
+    PATH = "100000000000001/messages"
+    URL = "https://graph.facebook.com/v99.0/100000000000001/messages"
+    MEDIA_URL = "https://lookaside.fbsbx.example/whatsapp_business/attachments/?mid=1"
+    OK_JSON = b'{"messages": [{"id": "wamid.OUT000001"}]}'
+    BEARER = "Bearer test-access-token"
 
 
 class GoogleSample(ConstantNamespace):

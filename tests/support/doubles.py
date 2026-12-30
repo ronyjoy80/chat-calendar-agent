@@ -58,10 +58,10 @@ class FakeOpener:
 class FakeGraph:
     """Stands in for GraphHttpClient: records posts, answers media lookups and downloads."""
 
-    def __init__(self, meta: Mapping[str, Any] | None = None, data: bytes = bytes(), bytes_error: Exception | None = None) -> None:
+    def __init__(self, meta: Mapping[str, Any] | None = None, data: bytes = bytes()) -> None:
         self.meta = dict(meta or {})
         self.data = data
-        self.bytes_error = bytes_error
+        self.downloads: list[tuple[str, object]] = []
         self.posts: list[tuple[str, dict[str, Any]]] = []
         self.lookups: list[str] = []
 
@@ -73,10 +73,39 @@ class FakeGraph:
         self.lookups.append(path)
         return self.meta
 
-    def get_bytes(self, url: str, max_bytes: int) -> bytes:
-        if self.bytes_error is not None:
-            raise self.bytes_error
+    def get_audio(self, url: str, stated_size: object) -> bytes:
+        self.downloads.append((url, stated_size))
         return self.data
+
+
+class FakeBot:
+    """Stands in for TelegramBotClient: records calls, answers them from `results`, refuses the methods in `errors`."""
+
+    def __init__(
+        self,
+        results: Mapping[str, Any] | None = None,
+        data: bytes = bytes(),
+        errors: Mapping[str, Exception] | None = None,
+    ) -> None:
+        self.results = dict(results or {})
+        self.data = data
+        self.errors = dict(errors or {})
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.downloads: list[tuple[str, object]] = []
+
+    def call(self, method: str, parameters: Mapping[str, Any]) -> Any:
+        self.calls.append((method, dict(parameters)))
+        if method in self.errors:
+            raise self.errors[method]
+        return self.results.get(method, True)
+
+    def get_audio(self, file_path: str, stated_size: object) -> bytes:
+        self.downloads.append((file_path, stated_size))
+        return self.data
+
+    def sent(self, method: str) -> list[dict[str, Any]]:
+        """The parameters of every call to `method`."""
+        return [parameters for called, parameters in self.calls if called == method]
 
 
 class FakeSnapshot:

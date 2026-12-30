@@ -10,11 +10,11 @@ from zoneinfo import ZoneInfo
 from agent.application.change_applier import ChangeApplier
 from agent.application.clash_finder import ClashFinder
 from agent.application.reply_composer import ReplyComposer
+from agent.constants.buttons import ButtonId
 from agent.constants.categories import Intent
 from agent.constants.limits import Limit
 from agent.constants.logs import LogMessage
 from agent.constants.replies import ButtonLabel, Emoji
-from agent.constants.whatsapp import ButtonId
 from agent.domain.change_builder import ProposedChangeBuilder
 from agent.domain.clock import Clock
 from agent.domain.models import (

@@ -1,4 +1,4 @@
-"""Ports: reading Meta's webhook calls."""
+"""Ports: reading a chat app's webhook calls."""
 
 from __future__ import annotations
 
